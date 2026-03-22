@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="auth-page">
+
+  <!-- ── Left panel ── -->
+  <div class="auth-left">
+    <div class="auth-left-bg"></div>
+    <div class="auth-left-grid"></div>
+
+    <div class="auth-brand">
+      <div class="auth-brand-icon">◈</div>
+      <div class="auth-brand-name">
+        Smart Project Change<br>Impact Analyzer <em>(SPCIA)</em>
+      </div>
+      <div class="auth-brand-sub">Final Year Software Project Management Tool</div>
+      <p class="auth-brand-desc">
+        Assess the real impact of every change request —
+        before it disrupts your timeline or budget.
+        Built for project managers and teams who ship on time.
+      </p>
+      <div class="auth-features">
+        <div class="auth-feature">
+          <span class="auth-feature-dot auth-feature-dot-teal"></span>
+          Automatic time &amp; cost impact calculation
+        </div>
+        <div class="auth-feature">
+          <span class="auth-feature-dot auth-feature-dot-amber"></span>
+          Risk level analysis — Low · Medium · High
+        </div>
+        <div class="auth-feature">
+          <span class="auth-feature-dot auth-feature-dot-rose"></span>
+          Role-based access for Managers &amp; Team Members
+        </div>
+        <div class="auth-feature">
+          <span class="auth-feature-dot auth-feature-dot-green"></span>
+          All cost values displayed in ₹ Indian Rupees
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Right panel ── -->
+  <div class="auth-right">
+    <div class="auth-card">
+      <div class="auth-card-title">Welcome back</div>
+      <div class="auth-card-sub">Sign in to your SPCIA account to continue</div>
+
+      <form class="auth-form" method="POST" action="{{ url_for('login') }}" novalidate>
+
+        <div class="field">
+          <label for="email">Email Address</label>
+          <div class="input-wrap">
+            <span class="input-prefix">✉</span>
+            <input type="email" id="email" name="email"
+                   placeholder="you@example.com" required autocomplete="email" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <span class="input-prefix">🔒</span>
+            <input type="password" id="password" name="password"
+                   placeholder="Enter your password" required autocomplete="current-password" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:.3rem;">
+          Sign In →
+        </button>
+
+      </form>
+
+      <p class="auth-switch">
+        Don't have an account?
+        <a href="{{ url_for('register') }}">Create one</a>
+      </p>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

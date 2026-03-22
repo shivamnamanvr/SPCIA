@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Project Change Impact Analyzer (SPCIA)</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════
+       NAVBAR
+       ═══════════════════════════════════ -->
+  {% if session.get('user_id') %}
+  <nav class="navbar">
+
+    <!-- Brand -->
+    <a href="{{ url_for('dashboard') }}" class="nav-brand" style="text-decoration:none;">
+      <div class="nav-brand-icon">◈</div>
+      <div class="nav-brand-text">
+        Smart Project Change Impact Analyzer <em>(SPCIA)</em>
+        <span class="nav-brand-sub">Impact Analyzer</span>
+      </div>
+    </a>
+
+    <!-- Nav Links -->
+    <div class="nav-links">
+      <a href="{{ url_for('dashboard') }}"
+         class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+        <span class="nl-icon">🏠</span>
+        <span class="nl-label">Dashboard</span>
+      </a>
+      <a href="{{ url_for('projects') }}"
+         class="nav-link {% if request.endpoint in ['projects','new_project','edit_project'] %}active{% endif %}">
+        <span class="nl-icon">📁</span>
+        <span class="nl-label">Projects</span>
+      </a>
+      <a href="{{ url_for('change_requests') }}"
+         class="nav-link {% if request.endpoint in ['change_requests','new_change_request','edit_change_request'] %}active{% endif %}">
+        <span class="nl-icon">📋</span>
+        <span class="nl-label">Change Requests</span>
+      </a>
+      <a href="{{ url_for('impact_analysis') }}"
+         class="nav-link {% if request.endpoint == 'impact_analysis' %}active{% endif %}">
+        <span class="nl-icon">📊</span>
+        <span class="nl-label">Impact Analysis</span>
+      </a>
+    </div>
+
+    <!-- Right side: Profile + Logout -->
+    <div class="nav-right">
+      <a href="{{ url_for('profile') }}"
+         class="nav-profile {% if request.endpoint == 'profile' %}active{% endif %}"
+         title="View Profile">
+        <div class="nav-avatar">{{ session['user_name'][0].upper() }}</div>
+        <div class="nav-profile-info">
+          <span class="nav-profile-name">{{ session['user_name'] }}</span>
+          <span class="nav-profile-role">{{ session['user_role'] }}</span>
+        </div>
+      </a>
+      <a href="{{ url_for('logout') }}" class="nav-logout" title="Logout">
+        <span>⏻</span> Logout
+      </a>
+    </div>
+
+  </nav>
+  {% endif %}
+
+  <!-- ═══════════════════════════════════
+       FLASH MESSAGES
+       ═══════════════════════════════════ -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-zone" id="flashZone">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">
+            <span>{{ message }}</span>
+            <button class="flash-close" onclick="this.parentElement.remove()">✕</button>
+          </div>
+        {% endfor %}
+      </div>
+      <script>
+        /* Auto-dismiss flashes after 4 s */
+        setTimeout(() => {
+          document.querySelectorAll('.flash').forEach(el => {
+            el.style.transition = 'opacity .4s ease';
+            el.style.opacity = '0';
+            setTimeout(() => el.remove(), 400);
+          });
+        }, 4000);
+      </script>
+    {% endif %}
+  {% endwith %}
+
+  <!-- ═══════════════════════════════════
+       PAGE CONTENT
+       ═══════════════════════════════════ -->
+  <div class="page-body">
+    {% block content %}{% endblock %}
+  </div>
+
+</body>
+</html>

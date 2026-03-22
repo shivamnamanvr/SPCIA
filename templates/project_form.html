@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+
+  <div class="page-hero">
+    <div class="page-hero-inner">
+      <div>
+        <div class="page-tag">{{ '✏ Edit' if action == 'edit' else '＋ New' }} Project</div>
+        <h1 class="page-title">
+          {{ 'Edit Project' if action == 'edit' else 'Create New Project' }}
+        </h1>
+        <p class="page-subtitle">
+          {{ 'Update the project details below.' if action == 'edit'
+             else 'Fill in the details to add a new project to Smart Project Change Impact Analyzer (SPCIA).' }}
+        </p>
+      </div>
+      <a href="{{ url_for('projects') }}" class="btn btn-outline">← Back to Projects</a>
+    </div>
+  </div>
+
+  <div class="form-wrap">
+    <div class="form-card">
+      <form method="POST"
+            action="{{ url_for('edit_project', pid=project.id) if action == 'edit' else url_for('new_project') }}"
+            novalidate>
+
+        <!-- Project Name -->
+        <div class="field">
+          <label for="name">Project Name <span class="field-required">*</span></label>
+          <div class="input-wrap">
+            <span class="input-prefix">📁</span>
+            <input type="text" id="name" name="name"
+                   placeholder="e.g. Hospital Management System"
+                   value="{{ project.name if project else '' }}" required />
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div class="field">
+          <label for="description">Description</label>
+          <textarea id="description" name="description" rows="3"
+                    placeholder="Brief description of the project scope and objectives…"
+            >{{ project.description if project else '' }}</textarea>
+        </div>
+
+        <!-- Time + Cost -->
+        <div class="field-row">
+          <div class="field">
+            <label for="estimated_time">Estimated Time (days) <span class="field-required">*</span></label>
+            <div class="input-wrap">
+              <span class="input-prefix">📅</span>
+              <input type="number" id="estimated_time" name="estimated_time"
+                     placeholder="e.g. 30" min="1" step="1"
+                     value="{{ project.estimated_time if project else '' }}" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="estimated_cost">Estimated Cost (₹) <span class="field-required">*</span></label>
+            <div class="input-wrap">
+              <span class="input-prefix">₹</span>
+              <input type="number" id="estimated_cost" name="estimated_cost"
+                     placeholder="e.g. 500000" min="1" step="1"
+                     value="{{ project.estimated_cost if project else '' }}" required />
+            </div>
+          </div>
+        </div>
+
+        <!-- Team Size -->
+        <div class="field" style="max-width:280px;">
+          <label for="team_size">Team Size <span class="field-required">*</span></label>
+          <div class="input-wrap">
+            <span class="input-prefix">👥</span>
+            <input type="number" id="team_size" name="team_size"
+                   placeholder="e.g. 6" min="1" step="1"
+                   value="{{ project.team_size if project else '' }}" required />
+          </div>
+        </div>
+
+        <div class="form-footer">
+          <a href="{{ url_for('projects') }}" class="btn btn-ghost">Cancel</a>
+          <button type="submit" class="btn btn-primary">
+            {{ '💾 Save Changes' if action == 'edit' else '＋ Create Project' }}
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

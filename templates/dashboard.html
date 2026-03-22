@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+
+  <!-- ══ HERO ══════════════════════════════════════════════════════ -->
+  <div class="dash-hero">
+    <div class="dash-hero-text">
+      <div class="dash-hero-greeting">Dashboard Overview</div>
+      <h1 class="dash-hero-name">
+        Hello, <span>{{ name }}</span> 👋
+      </h1>
+      <div class="dash-hero-sub">
+        Signed in as
+        <span class="role-badge {% if role == 'Project Manager' %}role-badge-pm{% else %}role-badge-tm{% endif %}">
+          {{ role }}
+        </span>
+        &nbsp;·&nbsp; Smart Project Change Impact Analyzer (SPCIA)
+      </div>
+    </div>
+    <div class="dash-hero-glyph">◈</div>
+  </div>
+
+  <!-- ══ STAT BAR ══════════════════════════════════════════════════ -->
+  <div class="stat-bar">
+    <div class="stat-cell">
+      <div class="stat-cell-value">{{ total_projects }}</div>
+      <div class="stat-cell-label">Projects</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-cell-value">{{ total_crs }}</div>
+      <div class="stat-cell-label">Change Requests</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-cell-value">{{ total_impacts }}</div>
+      <div class="stat-cell-label">Impact Records</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-cell-value v-rose">{{ agg.high_risk or 0 }}</div>
+      <div class="stat-cell-label">High Risk CRs</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-cell-value v-amber">₹ {{ "{:,.0f}".format(agg.total_cost_impact or 0) }}</div>
+      <div class="stat-cell-label">Total Cost Impact</div>
+    </div>
+  </div>
+
+  <!-- ══ IMPACT ANALYSIS — LATEST ═════════════════════════════════ -->
+  <div class="section">
+    <div class="section-head">
+      <div>
+        <div class="section-title">
+          <span class="section-title-icon">⚡</span> Impact Analysis — Latest Results
+        </div>
+        <div class="section-desc">
+          Auto-calculated by SPCIA each time a change request is submitted
+        </div>
+      </div>
+      <div class="section-actions">
+        <a href="{{ url_for('impact_analysis') }}" class="btn btn-outline btn-sm">View All →</a>
+        <a href="{{ url_for('new_change_request') }}" class="btn btn-primary btn-sm">＋ New Request</a>
+      </div>
+    </div>
+
+    {% if recent_impacts %}
+      <div class="impact-mini-grid">
+        {% for ia in recent_impacts %}
+        <div class="impact-mini-card risk-left-{{ ia.risk_level | lower }}">
+          <div class="imc-top">
+            <div>
+              <div class="imc-project">{{ ia.project_name }}</div>
+              <div class="imc-type">{{ ia.change_type }}</div>
+            </div>
+            <span class="risk-badge risk-{{ ia.risk_level | lower }}">{{ ia.risk_level }}</span>
+          </div>
+          <p class="imc-desc">{{ ia.description }}</p>
+          <div class="imc-figures">
+            <div class="imc-fig">
+              <span class="imc-fig-label">📅 Original Time</span>
+              <span class="imc-fig-orig">{{ ia.original_time }} days</span>
+              <span class="imc-fig-new c-amber">{{ ia.updated_time }} days</span>
+              <span class="imc-fig-delta">＋{{ ia.time_increase }} days (+{{ ia.time_pct | int }}%)</span>
+            </div>
+            <div class="imc-fig">
+              <span class="imc-fig-label">₹ Original Cost</span>
+              <span class="imc-fig-orig">₹ {{ "{:,.0f}".format(ia.original_cost) }}</span>
+              <span class="imc-fig-new c-rose">₹ {{ "{:,.0f}".format(ia.updated_cost) }}</span>
+              <span class="imc-fig-delta">＋₹ {{ "{:,.0f}".format(ia.cost_increase) }} (+{{ ia.cost_pct | int }}%)</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:.4rem;flex-wrap:wrap;">
+            <span class="badge badge-{{ ia.complexity | lower }}">{{ ia.complexity }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty">
+        <div class="empty-icon">📊</div>
+        <h3>No impact records yet</h3>
+        <p>Submit a change request to generate the first analysis.</p>
+        <a href="{{ url_for('new_change_request') }}" class="btn btn-primary btn-sm">Submit a Change Request</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- ══ PROJECT SUMMARY ═══════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-head">
+      <div>
+        <div class="section-title">
+          <span class="section-title-icon">📁</span> Project Summary
+        </div>
+        <div class="section-desc">Recent projects — estimated time and cost in ₹</div>
+      </div>
+      <div class="section-actions">
+        <a href="{{ url_for('projects') }}" class="btn btn-outline btn-sm">View All →</a>
+        {% if role == 'Project Manager' %}
+          <a href="{{ url_for('new_project') }}" class="btn btn-primary btn-sm">＋ New Project</a>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if projects %}
+      <div class="card-grid">
+        {% for p in projects %}
+        <div class="proj-card">
+          <div class="proj-card-top">
+            <span class="proj-card-id">PRJ-{{ p.id }}</span>
+            <span class="proj-card-date">{{ p.created_at[:10] }}</span>
+          </div>
+          <div class="proj-card-name">{{ p.name }}</div>
+          <p class="proj-card-desc">{{ p.description or 'No description provided.' }}</p>
+          <div class="proj-card-stats">
+            <div class="proj-stat">
+              <span class="proj-stat-icon">📅</span> {{ p.estimated_time }} days
+            </div>
+            <div class="proj-stat">
+              <span class="proj-stat-icon">₹</span> {{ "{:,.0f}".format(p.estimated_cost) }}
+            </div>
+            <div class="proj-stat">
+              <span class="proj-stat-icon">👥</span> {{ p.team_size }} members
+            </div>
+          </div>
+          <div class="proj-card-footer">
+            <span class="proj-card-by">by {{ p.manager_name }}</span>
+            {% if role == 'Project Manager' %}
+              <a href="{{ url_for('edit_project', pid=p.id) }}" class="btn btn-outline btn-sm">Edit</a>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty">
+        <div class="empty-icon">📁</div>
+        <h3>No projects yet</h3>
+        {% if role == 'Project Manager' %}
+          <a href="{{ url_for('new_project') }}" class="btn btn-primary btn-sm">Create your first project</a>
+        {% else %}
+          <p>Ask your Project Manager to create a project.</p>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- ══ CHANGE REQUESTS ═══════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-head">
+      <div>
+        <div class="section-title">
+          <span class="section-title-icon">📋</span> Recent Change Requests
+        </div>
+        <div class="section-desc">Latest CRs submitted across all projects</div>
+      </div>
+      <div class="section-actions">
+        <a href="{{ url_for('change_requests') }}" class="btn btn-outline btn-sm">View All →</a>
+        <a href="{{ url_for('new_change_request') }}" class="btn btn-primary btn-sm">＋ New Request</a>
+      </div>
+    </div>
+
+    {% if recent_crs %}
+      <div class="cr-list">
+        {% for cr in recent_crs %}
+        <div class="cr-item">
+          <div class="cr-num">
+            <span class="cr-dot cr-dot-{{ cr.complexity | lower }}"></span>
+            <span class="cr-id-text">#{{ cr.id }}</span>
+          </div>
+          <div class="cr-main-info">
+            <span class="cr-project-name">{{ cr.project_name }}</span>
+            <span class="cr-change-type">{{ cr.change_type }}</span>
+          </div>
+          <p class="cr-desc-text">{{ cr.description }}</p>
+          <div class="cr-badges">
+            <span class="badge badge-{{ cr.complexity | lower }}">{{ cr.complexity }}</span>
+            <span class="badge badge-{{ cr.status | lower | replace(' ','-') }}">{{ cr.status }}</span>
+          </div>
+          <div class="cr-meta-info">
+            <span>{{ cr.submitter_name }}</span>
+            <span>{{ cr.created_at[:10] }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty">
+        <div class="empty-icon">📋</div>
+        <h3>No change requests yet</h3>
+        <a href="{{ url_for('new_change_request') }}" class="btn btn-primary btn-sm">Submit a change request</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- ══ IMPACT RULES REFERENCE ════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-head">
+      <div>
+        <div class="section-title">
+          <span class="section-title-icon">📐</span> Impact Analysis Rules
+        </div>
+        <div class="section-desc">
+          Smart Project Change Impact Analyzer (SPCIA) applies these rules automatically
+          on every change request submission
+        </div>
+      </div>
+    </div>
+    <div class="rules-tbl-wrap">
+      <table class="rules-tbl">
+        <thead>
+          <tr>
+            <th>Complexity</th>
+            <th>Time Increase (days)</th>
+            <th>Cost Increase (₹)</th>
+            <th>Risk Level</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="badge badge-low">Low</span></td>
+            <td>+5%</td><td>+5%</td>
+            <td><span class="risk-badge risk-low">Low</span></td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-medium">Medium</span></td>
+            <td>+10%</td><td>+15%</td>
+            <td><span class="risk-badge risk-medium">Medium</span></td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-high">High</span></td>
+            <td>+20%</td><td>+25%</td>
+            <td><span class="risk-badge risk-high">High</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

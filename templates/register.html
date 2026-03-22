@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="auth-page">
+
+  <!-- ── Left panel ── -->
+  <div class="auth-left">
+    <div class="auth-left-bg"></div>
+    <div class="auth-left-grid"></div>
+    <div class="auth-brand">
+      <div class="auth-brand-icon">◈</div>
+      <div class="auth-brand-name">
+        Smart Project Change<br>Impact Analyzer <em>(SPCIA)</em>
+      </div>
+      <div class="auth-brand-sub">Final Year Software Project Management Tool</div>
+      <p class="auth-brand-desc">
+        Join your team on SPCIA — the platform that brings clarity
+        to every change request, before it becomes a costly surprise.
+      </p>
+      <div class="auth-features">
+        <div class="auth-feature">
+          <span class="auth-feature-dot auth-feature-dot-teal"></span>
+          Project Manager — create, edit &amp; manage projects
+        </div>
+        <div class="auth-feature">
+          <span class="auth-feature-dot auth-feature-dot-amber"></span>
+          Team Member — submit &amp; track change requests
+        </div>
+        <div class="auth-feature">
+          <span class="auth-feature-dot auth-feature-dot-rose"></span>
+          Instant impact analysis on every CR submission
+        </div>
+        <div class="auth-feature">
+          <span class="auth-feature-dot auth-feature-dot-green"></span>
+          All budgets tracked in ₹ Indian Rupees
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Right panel ── -->
+  <div class="auth-right">
+    <div class="auth-card">
+      <div class="auth-card-title">Create Account</div>
+      <div class="auth-card-sub">Register to start analyzing project impact</div>
+
+      <form class="auth-form" method="POST" action="{{ url_for('register') }}" novalidate>
+
+        <div class="field">
+          <label for="name">Full Name</label>
+          <div class="input-wrap">
+            <span class="input-prefix">👤</span>
+            <input type="text" id="name" name="name"
+                   placeholder="Your full name" required autocomplete="name" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="email">Email Address</label>
+          <div class="input-wrap">
+            <span class="input-prefix">✉</span>
+            <input type="email" id="email" name="email"
+                   placeholder="you@example.com" required autocomplete="email" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <span class="input-prefix">🔒</span>
+            <input type="password" id="password" name="password"
+                   placeholder="Minimum 6 characters" required minlength="6"
+                   autocomplete="new-password" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="role">Your Role</label>
+          <div class="input-wrap select-wrap">
+            <span class="input-prefix">🏷</span>
+            <select id="role" name="role" required>
+              <option value="" disabled selected>Select your role…</option>
+              <option value="Project Manager">Project Manager</option>
+              <option value="Team Member">Team Member</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:.3rem;">
+          Create Account →
+        </button>
+
+      </form>
+
+      <p class="auth-switch">
+        Already have an account?
+        <a href="{{ url_for('login') }}">Sign in</a>
+      </p>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

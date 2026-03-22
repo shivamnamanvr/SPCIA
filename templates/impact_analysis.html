@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+
+  <div class="page-hero">
+    <div class="page-hero-inner">
+      <div>
+        <div class="page-tag">📊 Module</div>
+        <h1 class="page-title">Impact Analysis</h1>
+        <p class="page-subtitle">
+          Smart Project Change Impact Analyzer (SPCIA) automatically calculates
+          updated time, cost in ₹ and risk level for every change request.
+        </p>
+      </div>
+      <a href="{{ url_for('new_change_request') }}" class="btn btn-primary btn-lg">＋ New Request</a>
+    </div>
+  </div>
+
+  <!-- ── Aggregate summary ── -->
+  {% if agg.total and agg.total > 0 %}
+  <div class="agg-strip">
+    <div class="agg-tile agg-tile-teal">
+      <span class="agg-tile-icon" style="color:var(--teal)">📊</span>
+      <div class="agg-tile-body">
+        <div class="agg-tile-val">{{ agg.total }}</div>
+        <div class="agg-tile-lbl">Total Analyses</div>
+      </div>
+    </div>
+    <div class="agg-tile agg-tile-rose">
+      <span class="agg-tile-icon" style="color:var(--rose)">₹</span>
+      <div class="agg-tile-body">
+        <div class="agg-tile-val">₹ {{ "{:,.0f}".format(agg.total_cost_impact or 0) }}</div>
+        <div class="agg-tile-lbl">Cumulative Cost Increase</div>
+      </div>
+    </div>
+    <div class="agg-tile agg-tile-amber">
+      <span class="agg-tile-icon" style="color:var(--amber)">📅</span>
+      <div class="agg-tile-body">
+        <div class="agg-tile-val">{{ "{:,.1f}".format(agg.total_time_impact or 0) }} days</div>
+        <div class="agg-tile-lbl">Cumulative Time Increase</div>
+      </div>
+    </div>
+    <div class="agg-tile agg-tile-purple">
+      <span class="agg-tile-icon" style="color:var(--purple)">⚠</span>
+      <div class="agg-tile-body">
+        <div class="risk-pills" style="margin-bottom:4px;">
+          <span class="rp rp-h">{{ agg.high_risk or 0 }} High</span>
+          <span class="rp rp-m">{{ agg.med_risk or 0 }} Med</span>
+          <span class="rp rp-l">{{ agg.low_risk or 0 }} Low</span>
+        </div>
+        <div class="agg-tile-lbl">Risk Distribution</div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ── Records ── -->
+  {% if records %}
+    <div class="ia-list">
+      {% for ia in records %}
+      <div class="ia-record risk-left-{{ ia.risk_level | lower }}">
+
+        <!-- Header -->
+        <div class="ia-record-header">
+          <div class="ia-record-left">
+            <span class="ia-cr-tag">CR-{{ ia.change_request_id }}</span>
+            <div>
+              <div class="ia-project-name">{{ ia.project_name }}</div>
+              <div class="ia-meta-row">
+                <span style="font-size:.78rem;color:var(--text-3);">{{ ia.change_type }}</span>
+                <span class="badge badge-{{ ia.complexity | lower }}">{{ ia.complexity }}</span>
+                <span class="badge badge-{{ ia.status | lower | replace(' ','-') }}">{{ ia.status }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="ia-record-right">
+            <span class="risk-badge risk-{{ ia.risk_level | lower }}">{{ ia.risk_level }} Risk</span>
+            <span class="ia-date">{{ ia.created_at[:10] }}</span>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div class="ia-desc">{{ ia.description }}</div>
+
+        <!-- Comparison panel -->
+        <div class="ia-compare">
+
+          <!-- Time -->
+          <div>
+            <div class="compare-block-title">📅 Time Impact (days)</div>
+            <div class="compare-values">
+              <div class="cv-box">
+                <span class="cv-label">Original</span>
+                <span class="cv-value">{{ ia.original_time }} days</span>
+              </div>
+              <div class="cv-arrow">
+                <span class="cv-arrow-line"></span>
+                <span class="cv-arrow-delta c-amber">
+                  ＋{{ ia.time_increase }} days<br>
+                  <small>(+{{ ia.time_pct | int }}%)</small>
+                </span>
+              </div>
+              <div class="cv-box">
+                <span class="cv-label">Updated</span>
+                <span class="cv-value c-amber">{{ ia.updated_time }} days</span>
+              </div>
+            </div>
+            <div class="impact-bar">
+              <div class="ib-base"
+                   style="width:{{ [100 - ia.time_pct, 15]|max }}%;">
+                Base
+              </div>
+              <div class="ib-inc ib-amber"
+                   style="width:{{ [ia.time_pct, 8]|max }}%;">
+                +{{ ia.time_pct | int }}%
+              </div>
+            </div>
+          </div>
+
+          <div class="ia-compare-divider"></div>
+
+          <!-- Cost -->
+          <div>
+            <div class="compare-block-title">₹ Cost Impact</div>
+            <div class="compare-values">
+              <div class="cv-box">
+                <span class="cv-label">Original</span>
+                <span class="cv-value">₹ {{ "{:,.0f}".format(ia.original_cost) }}</span>
+              </div>
+              <div class="cv-arrow">
+                <span class="cv-arrow-line"></span>
+                <span class="cv-arrow-delta c-rose">
+                  ＋₹ {{ "{:,.0f}".format(ia.cost_increase) }}<br>
+                  <small>(+{{ ia.cost_pct | int }}%)</small>
+                </span>
+              </div>
+              <div class="cv-box">
+                <span class="cv-label">Updated</span>
+                <span class="cv-value c-rose">₹ {{ "{:,.0f}".format(ia.updated_cost) }}</span>
+              </div>
+            </div>
+            <div class="impact-bar">
+              <div class="ib-base"
+                   style="width:{{ [100 - ia.cost_pct, 15]|max }}%;">
+                Base
+              </div>
+              <div class="ib-inc ib-rose"
+                   style="width:{{ [ia.cost_pct, 8]|max }}%;">
+                +{{ ia.cost_pct | int }}%
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Footer -->
+        <div class="ia-footer">
+          <span>Submitted by <strong>{{ ia.submitter_name }}</strong></span>
+          <span>👥 Team: {{ ia.team_size }} members</span>
+        </div>
+
+      </div>
+      {% endfor %}
+    </div>
+
+  {% else %}
+    <div class="empty" style="margin-top:2rem;">
+      <div class="empty-icon">📊</div>
+      <h3>No impact records yet</h3>
+      <p>Submit a change request — the system will automatically calculate its impact
+         based on the project's estimated time and cost in ₹.</p>
+      <a href="{{ url_for('new_change_request') }}" class="btn btn-primary btn-sm">Submit a Change Request</a>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

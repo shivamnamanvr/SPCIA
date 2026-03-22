@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+
+  <div class="page-hero">
+    <div class="page-hero-inner">
+      <div>
+        <div class="page-tag">📋 Module</div>
+        <h1 class="page-title">Change Requests</h1>
+        <p class="page-subtitle">
+          All change requests submitted across projects in Smart Project Change Impact Analyzer (SPCIA).
+        </p>
+      </div>
+      <a href="{{ url_for('new_change_request') }}" class="btn btn-primary btn-lg">＋ New Request</a>
+    </div>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend-row">
+    <span><span class="legend-dot" style="background:var(--green);"></span>Low</span>
+    <span><span class="legend-dot" style="background:var(--amber);"></span>Medium</span>
+    <span><span class="legend-dot" style="background:var(--rose);"></span>High Complexity</span>
+  </div>
+
+  {% if change_requests %}
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Project</th>
+            <th>Change Type</th>
+            <th>Description</th>
+            <th>Complexity</th>
+            <th>Status</th>
+            <th>Submitted By</th>
+            <th>Date</th>
+            {% if role == 'Project Manager' %}<th>Actions</th>{% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for cr in change_requests %}
+          <tr>
+            <td class="tbl-id">
+              <span class="legend-dot"
+                    style="background:{{ 'var(--green)' if cr.complexity=='Low' else ('var(--amber)' if cr.complexity=='Medium' else 'var(--rose)') }};display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle;"></span>
+              {{ cr.id }}
+            </td>
+            <td class="tbl-primary">{{ cr.project_name }}</td>
+            <td style="white-space:nowrap;font-size:.8rem;">{{ cr.change_type }}</td>
+            <td class="tbl-trunc" style="font-size:.79rem;">{{ cr.description }}</td>
+            <td><span class="badge badge-{{ cr.complexity | lower }}">{{ cr.complexity }}</span></td>
+            <td>
+              <span class="badge badge-{{ cr.status | lower | replace(' ','-') }}">
+                {{ cr.status }}
+              </span>
+            </td>
+            <td style="white-space:nowrap;">{{ cr.submitter_name }}</td>
+            <td class="tbl-date">{{ cr.created_at[:10] }}</td>
+            {% if role == 'Project Manager' %}
+            <td class="tbl-actions">
+              <a href="{{ url_for('edit_change_request', cr_id=cr.id) }}" class="tbl-btn tbl-btn-edit">✏ Edit</a>
+              <form method="POST" action="{{ url_for('delete_change_request', cr_id=cr.id) }}"
+                    style="display:inline;"
+                    onsubmit="return confirm('Delete this change request?');">
+                <button type="submit" class="tbl-btn tbl-btn-del">🗑</button>
+              </form>
+            </td>
+            {% endif %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty" style="margin-top:2rem;">
+      <div class="empty-icon">📋</div>
+      <h3>No change requests yet</h3>
+      <p>Be the first to submit one.</p>
+      <a href="{{ url_for('new_change_request') }}" class="btn btn-primary btn-sm">Submit your first request</a>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+
+  <div class="page-hero">
+    <div class="page-hero-inner">
+      <div>
+        <div class="page-tag">👤 Account</div>
+        <h1 class="page-title">My Profile</h1>
+        <p class="page-subtitle">
+          Your account details in Smart Project Change Impact Analyzer (SPCIA).
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="profile-grid">
+
+    <!-- Profile Card -->
+    <div class="profile-card">
+      <div class="profile-avatar-lg">{{ user.name[0].upper() }}</div>
+      <div class="profile-name">{{ user.name }}</div>
+      <div class="profile-email">{{ user.email }}</div>
+      <div class="profile-role-lbl">Role</div>
+      <span class="role-badge {% if user.role == 'Project Manager' %}role-badge-pm{% else %}role-badge-tm{% endif %}">
+        {{ user.role }}
+      </span>
+    </div>
+
+    <!-- Details + Edit form -->
+    <div>
+      <div class="section" style="margin-bottom:1.2rem;">
+        <div class="section-head">
+          <div>
+            <div class="section-title">
+              <span class="section-title-icon">🔍</span> Account Information
+            </div>
+            <div class="section-desc">Your current profile details</div>
+          </div>
+        </div>
+        <div class="profile-info-rows">
+          <div class="profile-info-row">
+            <span class="pir-label">Full Name</span>
+            <span class="pir-value">{{ user.name }}</span>
+          </div>
+          <div class="profile-info-row">
+            <span class="pir-label">Email Address</span>
+            <span class="pir-value">{{ user.email }}</span>
+          </div>
+          <div class="profile-info-row">
+            <span class="pir-label">Role</span>
+            <span class="pir-value">{{ user.role }}</span>
+          </div>
+          <div class="profile-info-row">
+            <span class="pir-label">User ID</span>
+            <span class="pir-value" style="font-family:var(--font-mono);font-size:.8rem;color:var(--teal);">#{{ user.id }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Update form -->
+      <div class="section">
+        <div class="section-head">
+          <div>
+            <div class="section-title">
+              <span class="section-title-icon">✏</span> Update Profile
+            </div>
+            <div class="section-desc">Change your name or password below</div>
+          </div>
+        </div>
+        <form method="POST" action="{{ url_for('profile') }}" novalidate
+              style="display:flex;flex-direction:column;gap:1.1rem;">
+
+          <div class="field">
+            <label for="name">Full Name <span class="field-required">*</span></label>
+            <div class="input-wrap">
+              <span class="input-prefix">👤</span>
+              <input type="text" id="name" name="name"
+                     value="{{ user.name }}" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="new_password">New Password
+              <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-3);font-size:.75rem;">
+                (leave blank to keep current)
+              </span>
+            </label>
+            <div class="input-wrap">
+              <span class="input-prefix">🔒</span>
+              <input type="password" id="new_password" name="new_password"
+                     placeholder="Enter new password…" minlength="6"
+                     autocomplete="new-password" />
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;padding-top:.5rem;border-top:1px solid var(--border);">
+            <button type="submit" class="btn btn-primary">💾 Save Changes</button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

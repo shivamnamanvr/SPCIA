@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+
+  <div class="page-hero">
+    <div class="page-hero-inner">
+      <div>
+        <div class="page-tag">{{ '✏ Edit' if action == 'edit' else '＋ Submit' }} Change Request</div>
+        <h1 class="page-title">
+          {{ 'Edit Change Request' if action == 'edit' else 'Submit Change Request' }}
+        </h1>
+        <p class="page-subtitle">
+          {{ 'Update the details below.' if action == 'edit'
+             else 'Describe the change needed — impact analysis runs automatically on submission.' }}
+        </p>
+      </div>
+      <a href="{{ url_for('change_requests') }}" class="btn btn-outline">← Back</a>
+    </div>
+  </div>
+
+  <div class="form-wrap">
+    <div class="form-card">
+      <form method="POST"
+            action="{{ url_for('edit_change_request', cr_id=cr.id) if action == 'edit' else url_for('new_change_request') }}"
+            novalidate>
+
+        <!-- Project -->
+        <div class="field">
+          <label for="project_id">Select Project <span class="field-required">*</span></label>
+          <div class="input-wrap select-wrap">
+            <span class="input-prefix">📁</span>
+            <select id="project_id" name="project_id" required>
+              <option value="" disabled {% if not cr %}selected{% endif %}>Choose a project…</option>
+              {% for p in projects %}
+                <option value="{{ p.id }}" {{ 'selected' if cr and cr.project_id == p.id else '' }}>
+                  {{ p.name }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          {% if not projects %}
+            <p style="font-size:.76rem;color:var(--rose);margin-top:5px;">
+              ⚠ No projects available. Ask a Project Manager to create one first.
+            </p>
+          {% endif %}
+        </div>
+
+        <!-- Change Type -->
+        <div class="field">
+          <label for="change_type">Change Type <span class="field-required">*</span></label>
+          <div class="input-wrap select-wrap">
+            <span class="input-prefix">🏷</span>
+            <select id="change_type" name="change_type" required>
+              <option value="" disabled {% if not cr %}selected{% endif %}>Select change type…</option>
+              {% for ct in change_types %}
+                <option value="{{ ct }}" {{ 'selected' if cr and cr.change_type == ct else '' }}>{{ ct }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div class="field">
+          <label for="description">Description <span class="field-required">*</span></label>
+          <textarea id="description" name="description" rows="4"
+                    placeholder="Describe what needs to change and why…"
+                    required>{{ cr.description if cr else '' }}</textarea>
+        </div>
+
+        <!-- Complexity picker -->
+        <div class="field">
+          <label>Complexity <span class="field-required">*</span></label>
+          <div class="complexity-grid">
+
+            <label class="cx-option cx-low {% if cr and cr.complexity == 'Low' %}selected{% endif %}" for="c-low">
+              <input type="radio" id="c-low" name="complexity" value="Low"
+                     {{ 'checked' if cr and cr.complexity == 'Low' else '' }} />
+              <div class="cx-card">
+                <span class="cx-dot"></span>
+                <span class="cx-label">Low</span>
+                <span class="cx-hint">+5% days &amp; cost</span>
+              </div>
+            </label>
+
+            <label class="cx-option cx-med {% if cr and cr.complexity == 'Medium' %}selected{% endif %}" for="c-med">
+              <input type="radio" id="c-med" name="complexity" value="Medium"
+                     {{ 'checked' if cr and cr.complexity == 'Medium' else '' }} />
+              <div class="cx-card">
+                <span class="cx-dot"></span>
+                <span class="cx-label">Medium</span>
+                <span class="cx-hint">+10% days · +15% cost</span>
+              </div>
+            </label>
+
+            <label class="cx-option cx-high {% if cr and cr.complexity == 'High' %}selected{% endif %}" for="c-high">
+              <input type="radio" id="c-high" name="complexity" value="High"
+                     {{ 'checked' if cr and cr.complexity == 'High' else '' }} />
+              <div class="cx-card">
+                <span class="cx-dot"></span>
+                <span class="cx-label">High</span>
+                <span class="cx-hint">+20% days · +25% cost</span>
+              </div>
+            </label>
+
+          </div>
+        </div>
+
+        <!-- Status (edit/PM only) -->
+        {% if action == 'edit' %}
+        <div class="field" style="max-width:260px;">
+          <label for="status">Status</label>
+          <div class="input-wrap select-wrap">
+            <span class="input-prefix">🔄</span>
+            <select id="status" name="status">
+              <option value="Pending"     {{ 'selected' if cr.status == 'Pending'     else '' }}>Pending</option>
+              <option value="Approved"    {{ 'selected' if cr.status == 'Approved'    else '' }}>Approved</option>
+              <option value="Rejected"    {{ 'selected' if cr.status == 'Rejected'    else '' }}>Rejected</option>
+              <option value="In Progress" {{ 'selected' if cr.status == 'In Progress' else '' }}>In Progress</option>
+              <option value="Completed"   {{ 'selected' if cr.status == 'Completed'   else '' }}>Completed</option>
+            </select>
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="form-footer">
+          <a href="{{ url_for('change_requests') }}" class="btn btn-ghost">Cancel</a>
+          <button type="submit" class="btn btn-primary">
+            {{ '💾 Save Changes' if action == 'edit' else '📋 Submit Request' }}
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  /* Highlight selected complexity card */
+  document.querySelectorAll('.cx-option input[type="radio"]').forEach(r => {
+    if (r.checked) r.closest('.cx-option').classList.add('selected');
+    r.addEventListener('change', () => {
+      document.querySelectorAll('.cx-option').forEach(el => el.classList.remove('selected'));
+      if (r.checked) r.closest('.cx-option').classList.add('selected');
+    });
+  });
+</script>
+
+{% endblock %}
